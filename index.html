@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zubi's Dice Game</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the body and dice */
+        body {
+            font-family: 'Inter', sans-serif; /* Set Inter as the default font */
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .dice {
+            width: 120px; /* Fixed width for the dice */
+            height: 120px; /* Fixed height for the dice */
+            background-color: #ffffff; /* White background for the dice */
+            border: 4px solid #3b82f6; /* Blue border around the dice */
+            border-radius: 20px; /* Rounded corners for the dice */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* Soft shadow */
+            cursor: pointer; /* Indicate it's clickable */
+            display: flex; /* Use flexbox to center the SVG inside */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            transition: transform 0.1s ease-out; /* Smooth transition for click effect */
+            user-select: none; /* Prevent text selection on the dice */
+            flex-shrink: 0; /* Prevent dice from shrinking on smaller screens */
+            position: relative; /* Needed for positioning the number */
+        }
+        .dice:active {
+            transform: scale(0.95); /* Slightly shrink the dice when clicked */
+        }
+        .dot {
+            fill: #3b82f6; /* Blue color for the dice dots */
+            r: 8; /* Radius of the dots */
+        }
+        .dice-svg {
+            width: 80px; /* Size of the SVG inside the dice container */
+            height: 80px;
+        }
+        .dice-number {
+            position: absolute; /* Position the number over the dice */
+            font-size: 4rem; /* Large font size for the number */
+            font-weight: bold; /* Bold text */
+            color: #1e3a8a; /* Dark blue color for the number */
+            /* Center the number perfectly */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none; /* Allow clicks to pass through to the dice */
+        }
+
+        /* Keyframe animation for a quick roll effect */
+        @keyframes rollAnimation {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(10deg) scale(1.05); }
+            50% { transform: rotate(-10deg) scale(0.95); }
+            75% { transform: rotate(5deg) scale(1.02); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .animate-roll {
+            animation: rollAnimation 0.2s ease-out; /* Apply the animation */
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+    <!-- Game Title -->
+    <h1 class="text-4xl font-bold text-blue-700 mb-8">Zubi's Dice Game</h1>
+
+    <!-- Dice Container -->
+    <div id="dice" class="dice">
+        <!-- Initial dice face (e.g., 1) will be loaded by JavaScript -->
+    </div>
+
+    <!-- Result Message Area -->
+    <p id="result-message" class="mt-8 text-2xl font-semibold text-gray-800 text-center max-w-sm">
+        Click the dice to roll!
+    </p>
+
+    <script>
+        // Get references to the dice and message elements
+        const diceElement = document.getElementById('dice');
+        const resultMessageElement = document.getElementById('result-message');
+
+        /**
+         * Generates the SVG string for a dice face based on the given number.
+         * @param {number} number The number to display on the dice (1-6).
+         * @returns {string} The SVG string representing the dice face.
+         */
+        function getDiceSVG(number) {
+            let dots = '';
+            // Define positions for dots on a 100x100 SVG viewbox
+            const dotPositions = {
+                1: [{ cx: 50, cy: 50 }],
+                2: [{ cx: 25, cy: 25 }, { cx: 75, cy: 75 }],
+                3: [{ cx: 25, cy: 25 }, { cx: 50, cy: 50 }, { cx: 75, cy: 75 }],
+                4: [{ cx: 25, cy: 25 }, { cx: 75, cy: 25 }, { cx: 25, cy: 75 }, { cx: 75, cy: 75 }],
+                5: [{ cx: 25, cy: 25 }, { cx: 75, cy: 25 }, { cx: 50, cy: 50 }, { cx: 25, cy: 75 }, { cx: 75, cy: 75 }],
+                6: [{ cx: 25, cy: 25 }, { cx: 75, cy: 25 }, { cx: 25, cy: 50 }, { cx: 75, cy: 50 }, { cx: 25, cy: 75 }, { cx: 75, cy: 75 }]
+            };
+
+            // Create circle SVG elements for each dot position
+            dotPositions[number].forEach(pos => {
+                dots += `<circle cx="${pos.cx}" cy="${pos.cy}" class="dot" />`;
+            });
+
+            // Return the complete SVG structure with dots and the number
+            return `
+                <svg viewBox="0 0 100 100" class="dice-svg">
+                    ${dots}
+                </svg>
+                <div class="dice-number">${number}</div>
+            `;
+        }
+
+        // Set the initial dice face to 1 when the page loads
+        diceElement.innerHTML = getDiceSVG(1);
+
+        // Define messages corresponding to each dice roll
+        const messages = {
+            1: "Jump on the trampoline 10 times",
+            2: "Swing on the swing 10 times.",
+            3: "Swing on the hammock 10 times.",
+            4: "Hug mummy 5 times",
+            5: "Hug daddy 5 times.",
+            6: "Roll again"
+        };
+
+        // Add a click event listener to the dice
+        diceElement.addEventListener('click', () => {
+            // Add the animation class to trigger the roll animation
+            diceElement.classList.add('animate-roll');
+
+            // Generate a random number between 1 and 6
+            const randomNumber = Math.floor(Math.random() * 6) + 1;
+
+            // Update the dice SVG to show the new number
+            diceElement.innerHTML = getDiceSVG(randomNumber);
+
+            // Update the result message based on the rolled number
+            resultMessageElement.textContent = messages[randomNumber];
+
+            // Remove the animation class after the animation completes
+            setTimeout(() => {
+                diceElement.classList.remove('animate-roll');
+            }, 200); // The duration matches the CSS animation duration
+        });
+    </script>
+</body>
+</html>
